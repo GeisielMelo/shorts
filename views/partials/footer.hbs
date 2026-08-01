@@ -1,0 +1,33 @@
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    (function () {
+      if (window.lucide) window.lucide.createIcons()
+
+      var path = window.location.pathname
+      document.querySelectorAll('[data-nav-link]').forEach(function (el) {
+        var href = el.getAttribute('href')
+        var match = href === '/' ? path === '/' : path === href || path.indexOf(href + '/') === 0
+        if (match) {
+          el.classList.remove('text-text-muted')
+          el.classList.add('text-text', 'bg-sidebar-accent', 'font-medium')
+        }
+      })
+
+      var dot = document.querySelector('[data-health-dot]')
+      if (dot) {
+        var base = 'h-2 w-2 shrink-0 rounded-full '
+        fetch('/health')
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d } }) })
+          .then(function (res) {
+            dot.className = base + (res.ok && res.data && res.data.status === 'ok' ? 'bg-success' : 'bg-failed')
+          })
+          .catch(function () { dot.className = base + 'bg-failed' })
+      }
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{{> header}}
+
+<section class="flex flex-col gap-6">
+  <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+    {{> page-header title="Soundtracks" subtitle="Background audio tracks available for jobs."}}
+    <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover" id="btn-new-soundtrack">
+      <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+      New soundtrack
+    </button>
+  </div>
+
+  {{#if items.length}}
+  <ul class="flex flex-col gap-2">
+    {{#each items}}
+    <li class="group flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong" data-id="{{id}}">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
+        <i data-lucide="music-4" class="h-4 w-4"></i>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-sm font-semibold text-text">{{label}}</div>
+        <div class="mt-1 truncate font-mono text-xs text-text-muted" title="{{audio_path}}">{{truncate audio_path 120}}</div>
+      </div>
+      <span class="text-xs text-text-subtle">{{formatRelativeTime created_at}}</span>
+      <div class="flex items-center gap-1">
+        <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text" href="/soundtracks/{{id}}">
+          <i data-lucide="pencil" class="h-3 w-3"></i>Edit
+        </a>
+        <button type="button" class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete" data-id="{{id}}">
+          <i data-lucide="trash-2" class="h-3 w-3"></i>Delete
+        </button>
+      </div>
+    </li>
+    {{/each}}
+  </ul>
+
+  <nav class="flex items-center justify-between gap-2 text-xs text-text-muted">
+    {{#if has_prev}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/soundtracks?page={{prev_page}}&page_size={{page_size}}">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </span>
+    {{/if}}
+    <span>Page {{page}} of {{total_pages}} · {{total}} total</span>
+    {{#if has_next}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/soundtracks?page={{next_page}}&page_size={{page_size}}">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </span>
+    {{/if}}
+  </nav>
+  {{else}}
+  {{> empty-state icon="music-4" title="No soundtracks yet" message='Click "New soundtrack" to register a local audio file path.'}}
+  {{/if}}
+</section>
+
+<dialog id="new-soundtrack-dialog" class="rounded-xl border border-border bg-surface p-0 text-text backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+  <form id="new-soundtrack-form" class="flex w-[min(520px,95vw)] flex-col gap-4 p-6">
+    <header class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold tracking-tight">New soundtrack</h2>
+      <button type="button" data-dialog-close="new-soundtrack-dialog" class="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text" aria-label="Close">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-label" class="text-xs font-medium text-text-muted">Label</label>
+      <input id="field-label" name="label" type="text" maxlength="255" required class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text focus:border-accent">
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-audio-path" class="text-xs font-medium text-text-muted">Audio path</label>
+      <input id="field-audio-path" name="audio_path" type="text" maxlength="512" required placeholder="/absolute/path/to/track.mp3" class="rounded-md border border-border bg-surface-2 px-3 py-2 font-mono text-sm text-text placeholder:text-text-subtle focus:border-accent">
+    </div>
+
+    <div class="mt-2 flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button type="button" data-dialog-close="new-soundtrack-dialog" class="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">Cancel</button>
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
+        <i data-lucide="save" class="h-3.5 w-3.5"></i>Save
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/soundtracks-list.js"></script>
+{{> footer}}

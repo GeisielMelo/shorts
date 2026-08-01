@@ -1,0 +1,98 @@
+{{> header}}
+
+<section class="flex flex-col gap-6">
+  <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+    {{> page-header title="Message library" subtitle="Stories that feed TTS narration."}}
+    <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover" id="btn-new-audio-message">
+      <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+      New message
+    </button>
+  </div>
+
+  <form class="flex items-center gap-2 rounded-lg border border-border bg-surface p-2" method="get" action="/audio-messages">
+    <div class="flex flex-1 items-center gap-2 px-2">
+      <i data-lucide="search" class="h-3.5 w-3.5 text-text-subtle"></i>
+      <input type="search" name="q" value="{{query.q}}" placeholder="Search title or story" maxlength="120" class="flex-1 bg-transparent text-sm text-text placeholder:text-text-subtle focus:outline-none">
+    </div>
+    <button type="submit" class="rounded-md border border-border bg-surface-2 px-3 py-1 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text">Apply</button>
+    <span class="px-2 text-xs text-text-subtle">{{total}} total</span>
+  </form>
+
+  {{#if items.length}}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {{#each items}}
+      {{> audio-message-card}}
+    {{/each}}
+  </div>
+
+  <nav class="flex items-center justify-between gap-2 text-xs text-text-muted">
+    {{#if has_prev}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/audio-messages?page={{prev_page}}&page_size={{page_size}}{{query_suffix}}">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </span>
+    {{/if}}
+    <span>Page {{page}} of {{total_pages}} · {{total}} total</span>
+    {{#if has_next}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/audio-messages?page={{next_page}}&page_size={{page_size}}{{query_suffix}}">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </span>
+    {{/if}}
+  </nav>
+  {{else}}
+  {{> empty-state icon="mic-off" title="No messages match" message="Create a new message or change your search."}}
+  {{/if}}
+</section>
+
+<dialog id="new-audio-message-dialog" class="rounded-xl border border-border bg-surface p-0 text-text backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+  <form id="new-audio-message-form" class="flex w-[min(520px,95vw)] flex-col gap-4 p-6">
+    <header class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold tracking-tight">New audio message</h2>
+      <button type="button" data-dialog-close="new-audio-message-dialog" class="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text" aria-label="Close">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-label" class="text-xs font-medium text-text-muted">Title</label>
+      <input id="field-label" name="label" type="text" maxlength="255" required class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-text-subtle focus:border-accent">
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-value" class="text-xs font-medium text-text-muted">Story</label>
+      <textarea id="field-value" name="value" rows="10" required class="min-h-[180px] resize-y rounded-md border border-border bg-surface-2 px-3 py-2 text-sm leading-relaxed text-text placeholder:text-text-subtle focus:border-accent"></textarea>
+    </div>
+
+    <fieldset class="flex flex-col gap-1.5">
+      <legend class="text-xs font-medium text-text-muted">Narration voice gender</legend>
+      <div class="mt-1.5 grid grid-cols-2 gap-2">
+        <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text-muted transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent">
+          <input type="radio" name="gender" value="female" required class="sr-only">
+          <i data-lucide="venus" class="h-3.5 w-3.5"></i>Female
+        </label>
+        <label class="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text-muted transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent">
+          <input type="radio" name="gender" value="male" required class="sr-only">
+          <i data-lucide="mars" class="h-3.5 w-3.5"></i>Male
+        </label>
+      </div>
+      <small class="text-xs text-text-subtle">Narration for this message will be generated with a voice of this gender.</small>
+    </fieldset>
+
+    <div class="mt-2 flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button type="button" data-dialog-close="new-audio-message-dialog" class="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">Cancel</button>
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
+        <i data-lucide="save" class="h-3.5 w-3.5"></i>Save
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/audio-messages-list.js"></script>
+{{> footer}}

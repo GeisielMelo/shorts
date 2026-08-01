@@ -1,0 +1,7 @@
+<ol class="flex flex-wrap items-center gap-y-3 text-xs" data-step-indicator data-current-step="{{current_step}}" data-job-status="{{status}}">
+  {{> step-indicator-item step_name='audio' step_index=1 current_step=current_step status=status is_last=false}}
+  {{> step-indicator-item step_name='background' step_index=2 current_step=current_step status=status is_last=false}}
+  {{> step-indicator-item step_name='aspect' step_index=3 current_step=current_step status=status is_last=false}}
+  {{> step-indicator-item step_name='mount' step_index=4 current_step=current_step status=status is_last=false}}
+  {{> step-indicator-item step_name='subtitles' step_index=5 current_step=current_step status=status is_last=true}}
+</ol>

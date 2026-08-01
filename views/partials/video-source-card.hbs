@@ -1,0 +1,73 @@
+<article class="group flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-strong {{#if quarantined}}opacity-60{{/if}}" data-id="{{id}}">
+  <div class="relative flex aspect-video items-end justify-between gap-2 bg-surface-2 p-3">
+    {{#hasValue youtube_id}}
+    <img src="https://i.ytimg.com/vi/{{youtube_id}}/hqdefault.jpg" alt="" class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" loading="lazy">
+    <span class="absolute inset-0 bg-gradient-to-t from-bg/95 via-bg/40 to-transparent"></span>
+    {{else}}
+    <i data-lucide="file-video" class="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-text-subtle"></i>
+    {{/hasValue}}
+    <div class="relative z-10 flex flex-wrap gap-1">
+      {{#unless youtube_url}}
+      <span class="inline-flex items-center gap-1 rounded-md border border-border bg-bg/80 px-2 py-0.5 text-[11px] font-medium text-text-muted backdrop-blur">
+        <i data-lucide="hard-drive-upload" class="h-3 w-3"></i>imported
+      </span>
+      {{/unless}}
+      {{#if downloaded}}
+      <span class="inline-flex items-center gap-1 rounded-md border border-border bg-bg/80 px-2 py-0.5 text-[11px] font-medium text-text-muted backdrop-blur">
+        <i data-lucide="download" class="h-3 w-3"></i>downloaded
+      </span>
+      {{/if}}
+      {{#if exhausted}}
+      <span class="inline-flex items-center gap-1 rounded-md border border-border bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn backdrop-blur">
+        <i data-lucide="ban" class="h-3 w-3"></i>exhausted
+      </span>
+      {{/if}}
+      {{#if quarantined}}
+      <span class="inline-flex items-center gap-1 rounded-md border border-border bg-failed-soft px-2 py-0.5 text-[11px] font-medium text-failed backdrop-blur">
+        <i data-lucide="shield-ban" class="h-3 w-3"></i>quarantined
+      </span>
+      {{/if}}
+    </div>
+    <span class="relative z-10 rounded-md border border-border bg-bg/80 px-2 py-0.5 font-mono text-[11px] text-text backdrop-blur">{{formatDuration total_duration_seconds}}</span>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-3 px-4 pb-3">
+    <h3 class="line-clamp-2 text-sm font-semibold leading-snug text-text">
+      {{#if youtube_url}}
+      <a href="{{youtube_url}}" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-accent">{{title}}</a>
+      {{else}}
+      {{title}}
+      {{/if}}
+    </h3>
+
+    <div>
+      <div class="mb-1 flex items-center justify-between text-[11px] text-text-muted">
+        <span>usage</span>
+        <span class="font-mono text-text">{{formatPercent next_offset_seconds total_duration_seconds}}</span>
+      </div>
+      <div class="h-1 overflow-hidden rounded-full bg-surface-2">
+        <div class="h-full bg-accent transition-all" style="width: {{formatPercent next_offset_seconds total_duration_seconds}}"></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
+      <span class="inline-flex items-center gap-1"><i data-lucide="scissors" class="h-3 w-3"></i>{{clips_count}} clips</span>
+      <span class="inline-flex items-center gap-1"><i data-lucide="film" class="h-3 w-3"></i>{{generated_count}} generated</span>
+    </div>
+
+    <footer class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+      {{#if quarantined}}
+      <button type="button" class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-completed hover:bg-completed-soft hover:text-completed" data-action="quarantine" data-id="{{id}}" data-quarantined="true" title="Allow this source to be used again">
+        <i data-lucide="shield-check" class="h-3 w-3"></i>Restore
+      </button>
+      {{else}}
+      <button type="button" class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-warn hover:bg-warn-soft hover:text-warn" data-action="quarantine" data-id="{{id}}" data-quarantined="false" title="Stop using this source in new videos">
+        <i data-lucide="shield-ban" class="h-3 w-3"></i>Quarantine
+      </button>
+      {{/if}}
+      <button type="button" class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete" data-id="{{id}}">
+        <i data-lucide="trash-2" class="h-3 w-3"></i>Delete
+      </button>
+    </footer>
+  </div>
+</article>

@@ -1,0 +1,4 @@
+<span class="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs font-medium capitalize {{#ifEquals status 'pending'}}bg-pending-soft text-pending{{/ifEquals}}{{#ifEquals status 'processing'}}bg-processing-soft text-processing{{/ifEquals}}{{#ifEquals status 'completed'}}bg-completed-soft text-completed{{/ifEquals}}{{#ifEquals status 'failed'}}bg-failed-soft text-failed{{/ifEquals}}">
+  <span class="h-1.5 w-1.5 rounded-full {{#ifEquals status 'pending'}}bg-pending{{/ifEquals}}{{#ifEquals status 'processing'}}bg-processing animate-pulse{{/ifEquals}}{{#ifEquals status 'completed'}}bg-completed{{/ifEquals}}{{#ifEquals status 'failed'}}bg-failed{{/ifEquals}}"></span>
+  {{status}}
+</span>

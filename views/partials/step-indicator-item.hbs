@@ -1,0 +1,14 @@
+<li class="flex items-center" data-step="{{step_name}}" data-state="{{stepState step_name current_step status}}">
+  <div class="flex items-center gap-2 {{#ifEquals (stepState step_name current_step status) 'done'}}text-completed{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'current'}}text-accent{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'failed'}}text-failed{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'pending'}}text-text-subtle{{/ifEquals}}">
+    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border {{#ifEquals (stepState step_name current_step status) 'done'}}border-completed bg-completed-soft{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'current'}}border-accent bg-accent-soft{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'failed'}}border-failed bg-failed-soft{{/ifEquals}}{{#ifEquals (stepState step_name current_step status) 'pending'}}border-border bg-surface-2{{/ifEquals}}" data-step-icon>
+      {{#ifEquals (stepState step_name current_step status) 'done'}}<i data-lucide="check" class="h-3 w-3"></i>{{/ifEquals}}
+      {{#ifEquals (stepState step_name current_step status) 'current'}}<i data-lucide="loader-2" class="h-3 w-3 animate-spin"></i>{{/ifEquals}}
+      {{#ifEquals (stepState step_name current_step status) 'failed'}}<i data-lucide="x" class="h-3 w-3"></i>{{/ifEquals}}
+      {{#ifEquals (stepState step_name current_step status) 'pending'}}<span class="text-[10px] font-medium">{{step_index}}</span>{{/ifEquals}}
+    </span>
+    <span class="font-medium capitalize" data-step-label>{{step_name}}</span>
+  </div>
+  {{#unless is_last}}
+  <span class="mx-2 h-px w-4 bg-border sm:w-8"></span>
+  {{/unless}}
+</li>
