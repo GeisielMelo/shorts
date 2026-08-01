@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Shot Fic</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="/js/common.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #0a0a0a;
+      --color-surface: #111111;
+      --color-surface-2: #161616;
+      --color-surface-3: #1c1c1c;
+      --color-border: rgba(255, 255, 255, 0.08);
+      --color-border-strong: rgba(255, 255, 255, 0.14);
+      --color-text: #ededed;
+      --color-text-muted: #8a8a8a;
+      --color-text-subtle: #5a5a5a;
+
+      --color-accent: #8b5cf6;
+      --color-accent-hover: #7c3aed;
+      --color-accent-soft: rgba(139, 92, 246, 0.12);
+      --color-accent-ring: rgba(139, 92, 246, 0.35);
+
+      --color-sidebar: #0d0d0d;
+      --color-sidebar-accent: #1c1c1c;
+
+      --color-success: #16a34a;
+      --color-success-soft: rgba(22, 163, 74, 0.14);
+      --color-warn: #d97706;
+      --color-warn-soft: rgba(217, 119, 6, 0.14);
+      --color-error: #dc2626;
+      --color-error-soft: rgba(220, 38, 38, 0.14);
+
+      --color-pending: #71717a;
+      --color-pending-soft: rgba(113, 113, 122, 0.16);
+      --color-processing: #8b5cf6;
+      --color-processing-soft: rgba(139, 92, 246, 0.14);
+      --color-completed: #16a34a;
+      --color-completed-soft: rgba(22, 163, 74, 0.14);
+      --color-failed: #dc2626;
+      --color-failed-soft: rgba(220, 38, 38, 0.14);
+
+      --color-kwai: #f59e0b;
+      --color-shorts: #ef4444;
+      --color-tiktok: #22d3ee;
+
+      --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @layer base {
+      html {
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body {
+        min-height: 100dvh;
+      }
+      ::selection {
+        background: var(--color-accent-soft);
+        color: var(--color-text);
+      }
+      *:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      dialog {
+        margin: auto;
+      }
+    }
+
+    @layer components {
+      /* Pin each page's header block (first child of the page section) to the
+         top on scroll. Bleeds over <main>'s padding so it reads as a top bar. */
+      main > section:first-child > :first-child {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: -2rem -2rem 0;
+        padding: 0.75rem 2rem;
+        background-color: color-mix(in oklab, var(--color-bg) 80%, transparent);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      @media (min-width: 640px) {
+        main > section:first-child > :first-child {
+          margin: -2.5rem -2.5rem 0;
+          padding: 1rem 2.5rem;
+        }
+      }
+    }
+  </style>
+</head>
+<body class="bg-bg text-text antialiased">
+  <div class="flex min-h-dvh">
+    {{> sidebar}}
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      {{> toast}}
+
+      <main class="w-full flex-1 p-8 sm:p-10">

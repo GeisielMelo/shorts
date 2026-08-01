@@ -1,0 +1,178 @@
+{{> header}}
+
+<section class="flex flex-col gap-8">
+  <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+    {{> page-header title="Dashboard" subtitle="Pipeline activity at a glance."}}
+    <span class="text-[11px] text-text-subtle">generated {{formatRelativeTime summary.generated_at}}</span>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {{> stat-tile label="Completed" value=summary.jobs_by_status.completed hint="all-time" icon="circle-check"}}
+    {{> stat-tile label="Processing" value=summary.jobs_by_status.processing hint="in flight" icon="loader"}}
+    {{> stat-tile label="Pending" value=summary.jobs_by_status.pending hint="queued" icon="clock"}}
+    {{> stat-tile label="Failed" value=summary.jobs_by_status.failed hint="needs requeue" icon="triangle-alert"}}
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {{> stat-tile label="Last 24h" value=summary.jobs_last_24h hint="jobs created" icon="calendar-clock"}}
+    {{> stat-tile label="Last 7d" value=summary.jobs_last_7d hint="jobs created" icon="calendar"}}
+    {{#if summary.success_rate}}
+      {{> stat-tile label="Success rate" value=(formatPercent summary.success_rate 1) hint="completed / outcome" icon="trending-up"}}
+    {{else}}
+      {{> stat-tile label="Success rate" value="—" hint="no outcomes yet" icon="trending-up"}}
+    {{/if}}
+    {{#if summary.avg_job_duration_seconds}}
+      {{> stat-tile label="Avg duration" value=(formatDuration summary.avg_job_duration_seconds) hint="per completed job" icon="timer"}}
+    {{else}}
+      {{> stat-tile label="Avg duration" value="—" hint="no completed jobs" icon="timer"}}
+    {{/if}}
+  </div>
+
+  <script id="platform-stats-data" type="application/json">{{{json summary.platform_stats}}}</script>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="rounded-xl border border-border bg-surface p-5">
+      <header class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-text">Jobs by platform</h2>
+        <span class="text-[11px] text-text-subtle">all-time</span>
+      </header>
+      {{#if summary.platform_stats.length}}
+      <div data-donut-chart="jobs" data-center-label="jobs" class="flex flex-wrap items-center justify-center gap-6 sm:flex-nowrap sm:justify-start"></div>
+      {{else}}
+      <p class="text-xs text-text-subtle">No platforms registered.</p>
+      {{/if}}
+    </section>
+
+    <section class="rounded-xl border border-border bg-surface p-5">
+      <header class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-text">Output by platform</h2>
+        <span class="text-[11px] text-text-subtle">generated_video</span>
+      </header>
+      {{#if summary.platform_stats.length}}
+      <div data-donut-chart="usage" data-center-label="videos" class="flex flex-wrap items-center justify-center gap-6 sm:flex-nowrap sm:justify-start"></div>
+      {{else}}
+      <p class="text-xs text-text-subtle">No platforms registered.</p>
+      {{/if}}
+    </section>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="rounded-xl border border-border bg-surface p-5">
+      <header class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-text">Pipeline health</h2>
+        <span class="inline-flex items-center gap-1 text-[11px] text-text-subtle">
+          <i data-lucide="triangle-alert" class="h-3 w-3"></i>recent failures
+        </span>
+      </header>
+      {{#if summary.recent_failures.length}}
+      <ul class="flex flex-col divide-y divide-border">
+        {{#each summary.recent_failures}}
+        <li class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+          <div class="flex flex-wrap items-center gap-2">
+            {{> platform-badge platform=platform}}
+            <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-0.5 text-[11px] text-text-muted">
+              <i data-lucide="flag" class="h-3 w-3"></i>step: {{current_step}}
+            </span>
+            <a href="/jobs/{{id}}" class="ml-auto inline-flex items-center gap-1 text-[11px] text-text-subtle transition-colors hover:text-text">
+              open<i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+            </a>
+          </div>
+          {{#if error_message}}
+          <pre class="overflow-hidden whitespace-pre-wrap break-words rounded-md border border-border bg-bg/40 p-2 font-mono text-[11px] leading-relaxed text-text-muted">{{error_message}}</pre>
+          {{/if}}
+          <span class="text-[11px] text-text-subtle">{{formatRelativeTime completed_at}}</span>
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+        <p class="text-sm text-text-muted">No recent failures. Clean slate.</p>
+      {{/if}}
+    </section>
+
+    <section class="rounded-xl border border-border bg-surface p-5">
+      <header class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-text">Sources near exhaustion</h2>
+        <span class="text-[11px] text-text-subtle">top 5</span>
+      </header>
+      {{#if summary.sources_near_exhaustion.length}}
+      <ul class="flex flex-col gap-3">
+        {{#each summary.sources_near_exhaustion}}
+        <li class="flex flex-col gap-1.5">
+          <div class="flex items-start justify-between gap-2">
+            {{#if youtube_url}}
+            <a href="{{youtube_url}}" target="_blank" rel="noopener noreferrer" class="line-clamp-1 text-sm text-text transition-colors hover:text-accent">{{title}}</a>
+            {{else}}
+            <span class="line-clamp-1 text-sm text-text">{{title}}</span>
+            {{/if}}
+            <span class="font-mono text-[11px] text-text-muted">{{formatPercent used_ratio 1}}</span>
+          </div>
+          <div class="h-1 overflow-hidden rounded-full bg-surface-2">
+            <div class="h-full bg-accent transition-all" style="width: {{formatPercent used_ratio 1}}"></div>
+          </div>
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+        <p class="text-sm text-text-muted">All sources are fresh.</p>
+      {{/if}}
+    </section>
+  </div>
+
+  <section class="rounded-xl border border-border bg-surface p-5">
+    <header class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-sm font-semibold text-text">Material</h2>
+      <div class="flex flex-wrap items-center gap-4 text-xs text-text-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <i data-lucide="mic" class="h-3 w-3"></i>
+          <span class="text-text">{{summary.messages_pending_narration}}</span>
+          <span>message(s) never narrated</span>
+        </span>
+      </div>
+    </header>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <a href="/audio-messages" class="group flex items-center gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">
+        <i data-lucide="mic" class="h-4 w-4 text-accent"></i>
+        <span class="flex-1">Message library</span>
+        <i data-lucide="arrow-up-right" class="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100"></i>
+      </a>
+      <a href="/video-sources" class="group flex items-center gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">
+        <i data-lucide="film" class="h-4 w-4 text-accent"></i>
+        <span class="flex-1">Video library</span>
+        <i data-lucide="arrow-up-right" class="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100"></i>
+      </a>
+      <a href="/soundtracks" class="group flex items-center gap-3 rounded-lg border border-border bg-surface-2 p-3 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">
+        <i data-lucide="music-4" class="h-4 w-4 text-accent"></i>
+        <span class="flex-1">Soundtracks</span>
+        <i data-lucide="arrow-up-right" class="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100"></i>
+      </a>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-border bg-surface p-5">
+    <header class="mb-4 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-text">Recent activity</h2>
+      <a href="/jobs" class="inline-flex items-center gap-1 text-[11px] text-text-subtle transition-colors hover:text-text">
+        all jobs<i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+      </a>
+    </header>
+    {{#if recent_jobs.length}}
+    <ul class="flex flex-col divide-y divide-border">
+      {{#each recent_jobs}}
+      <li class="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+        {{> status-badge status=status}}
+        {{> platform-badge platform=platform}}
+        <span class="text-xs text-text-muted">step: {{current_step}}</span>
+        <span class="ml-auto flex items-center gap-2 text-[11px] text-text-subtle">
+          <span>{{formatRelativeTime created_at}}</span>
+          <a href="/jobs/{{id}}" class="inline-flex items-center gap-1 transition-colors hover:text-text">open<i data-lucide="arrow-up-right" class="h-3 w-3"></i></a>
+        </span>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    {{> empty-state icon="inbox" title="No jobs yet" message="Enqueue a job from the Jobs page to see activity here."}}
+    {{/if}}
+  </section>
+</section>
+
+<script src="/js/dashboard.js"></script>
+{{> footer}}

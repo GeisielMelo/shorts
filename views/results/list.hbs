@@ -1,0 +1,96 @@
+{{> header}}
+
+<section class="flex flex-col gap-8">
+  <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+    {{> page-header title="Results" subtitle="Rendered videos in the output folder, organized by platform."}}
+    <code class="rounded-md border border-border bg-surface px-2 py-1 font-mono text-xs text-text-muted" title="{{output_dir}}">{{truncate output_dir 60}}</code>
+  </div>
+
+  {{#if groups.length}}
+  {{#each groups}}
+  <section class="flex flex-col gap-4">
+    <div class="flex items-center gap-3 border-b border-border pb-3">
+      {{> platform-badge platform=platform}}
+      <span class="text-xs text-text-subtle">{{count}} video(s)</span>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {{#each items}}
+      <article id="{{filename}}" class="flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-strong">
+        <video controls preload="metadata" playsinline class="h-96 w-full bg-black object-contain" src="/results/files/{{platform}}/{{filename}}"></video>
+        <div class="flex flex-1 flex-col gap-2 p-4">
+          <div class="truncate font-mono text-xs text-text" title="{{filename}}">{{filename}}</div>
+          <div class="flex items-center justify-between text-xs text-text-muted">
+            <span>{{formatBytes size_bytes}}</span>
+            <span>{{formatRelativeTime modified_at}}</span>
+          </div>
+          <div class="mt-1 flex items-center gap-1">
+            {{#if job_id}}
+            <a href="/jobs/{{job_id}}" class="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent">
+              <i data-lucide="arrow-up-right" class="h-3 w-3"></i>View job
+            </a>
+            {{/if}}
+            <button type="button" class="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete-result" data-platform="{{platform}}" data-filename="{{filename}}">
+              <i data-lucide="trash-2" class="h-3 w-3"></i>Delete
+            </button>
+          </div>
+        </div>
+      </article>
+      {{/each}}
+    </div>
+  </section>
+  {{/each}}
+
+  <p class="text-xs text-text-subtle">{{total}} video(s) total</p>
+  {{else}}
+  {{> empty-state icon="clapperboard" title="No results yet" message="Completed jobs render MP4 files into per-platform output folders and they will show up here."}}
+  {{/if}}
+
+  {{#if orphan_groups.length}}
+  <details class="rounded-xl border border-border bg-surface">
+    <summary class="flex cursor-pointer list-none items-center gap-3 p-5 text-sm text-text-muted [&::-webkit-details-marker]:hidden">
+      <i data-lucide="archive" class="h-4 w-4"></i>
+      <span class="flex-1">
+        <span class="font-semibold text-text">Hidden results</span>
+        <span class="ml-2 text-xs text-text-subtle">{{orphan_total}} video(s) from disabled or removed platforms</span>
+      </span>
+      <i data-lucide="chevron-down" class="h-4 w-4"></i>
+    </summary>
+    <div class="flex flex-col gap-6 border-t border-border p-5">
+      {{#each orphan_groups}}
+      <section class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-3 border-b border-border pb-3">
+          {{> platform-badge platform=platform}}
+          <span class="inline-flex items-center gap-1 rounded-md border border-border bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
+            <i data-lucide="ban" class="h-3 w-3"></i>{{#if registered}}disabled{{else}}unregistered{{/if}}
+          </span>
+          <span class="text-xs text-text-subtle">{{count}} video(s)</span>
+          <button type="button" class="ml-auto inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete-group" data-platform="{{platform}}" data-count="{{count}}">
+            <i data-lucide="trash-2" class="h-3 w-3"></i>Delete all
+          </button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {{#each items}}
+          <article id="{{filename}}" class="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-2/50 opacity-80 transition-opacity hover:opacity-100">
+            <video controls preload="metadata" playsinline class="h-64 w-full bg-black object-contain" src="/results/files/{{platform}}/{{filename}}"></video>
+            <div class="flex flex-1 flex-col gap-2 p-4">
+              <div class="truncate font-mono text-xs text-text" title="{{filename}}">{{filename}}</div>
+              <div class="flex items-center justify-between text-xs text-text-muted">
+                <span>{{formatBytes size_bytes}}</span>
+                <span>{{formatRelativeTime modified_at}}</span>
+              </div>
+              <button type="button" class="mt-1 inline-flex w-fit items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete-result" data-platform="{{platform}}" data-filename="{{filename}}">
+                <i data-lucide="trash-2" class="h-3 w-3"></i>Delete
+              </button>
+            </div>
+          </article>
+          {{/each}}
+        </div>
+      </section>
+      {{/each}}
+    </div>
+  </details>
+  {{/if}}
+</section>
+
+<script src="/js/results-list.js"></script>
+{{> footer}}

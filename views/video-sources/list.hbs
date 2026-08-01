@@ -1,0 +1,156 @@
+{{> header}}
+
+<section class="flex flex-col gap-6">
+  <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+    {{> page-header title="Video library" subtitle="YouTube and imported sources used as backgrounds."}}
+    <div class="flex items-center gap-2">
+      <button type="button" class="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:border-border-strong hover:text-text" id="btn-import-video-source">
+        <i data-lucide="hard-drive-upload" class="h-3.5 w-3.5"></i>
+        Import file
+      </button>
+      <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover" id="btn-new-video-source">
+        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+        Add video
+      </button>
+    </div>
+  </div>
+
+  <form class="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2" method="get" action="/video-sources">
+    <div class="flex flex-1 items-center gap-2 px-2 min-w-[220px]">
+      <i data-lucide="search" class="h-3.5 w-3.5 text-text-subtle"></i>
+      <input type="search" name="q" value="{{query.q}}" placeholder="Search title" maxlength="120" class="flex-1 bg-transparent text-sm text-text placeholder:text-text-subtle focus:outline-none">
+    </div>
+    <div class="flex items-center gap-1.5">
+      <label for="filter-downloaded" class="text-[11px] font-medium uppercase tracking-wider text-text-subtle">Downloaded</label>
+      <select id="filter-downloaded" name="downloaded" onchange="this.form.submit()" class="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text focus:border-accent">
+        <option value="" {{#ifEquals query.downloaded ""}}selected{{/ifEquals}}>all</option>
+        <option value="true" {{#ifEquals query.downloaded "true"}}selected{{/ifEquals}}>yes</option>
+        <option value="false" {{#ifEquals query.downloaded "false"}}selected{{/ifEquals}}>no</option>
+      </select>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <label for="filter-exhausted" class="text-[11px] font-medium uppercase tracking-wider text-text-subtle">Exhausted</label>
+      <select id="filter-exhausted" name="exhausted" onchange="this.form.submit()" class="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text focus:border-accent">
+        <option value="" {{#ifEquals query.exhausted ""}}selected{{/ifEquals}}>all</option>
+        <option value="true" {{#ifEquals query.exhausted "true"}}selected{{/ifEquals}}>yes</option>
+        <option value="false" {{#ifEquals query.exhausted "false"}}selected{{/ifEquals}}>no</option>
+      </select>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <label for="filter-quarantined" class="text-[11px] font-medium uppercase tracking-wider text-text-subtle">Quarantined</label>
+      <select id="filter-quarantined" name="quarantined" onchange="this.form.submit()" class="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text focus:border-accent">
+        <option value="" {{#ifEquals query.quarantined ""}}selected{{/ifEquals}}>all</option>
+        <option value="true" {{#ifEquals query.quarantined "true"}}selected{{/ifEquals}}>yes</option>
+        <option value="false" {{#ifEquals query.quarantined "false"}}selected{{/ifEquals}}>no</option>
+      </select>
+    </div>
+    <button type="submit" class="rounded-md border border-border bg-surface-2 px-3 py-1 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text">Apply</button>
+    <span class="ml-auto px-2 text-xs text-text-subtle">{{total}} total</span>
+  </form>
+
+  {{#if items.length}}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {{#each items}}
+      {{> video-source-card}}
+    {{/each}}
+  </div>
+
+  <nav class="flex items-center justify-between gap-2 text-xs text-text-muted">
+    {{#if has_prev}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/video-sources?page={{prev_page}}&page_size={{page_size}}{{query_suffix}}">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      <i data-lucide="chevron-left" class="h-3 w-3"></i>Prev
+    </span>
+    {{/if}}
+    <span>Page {{page}} of {{total_pages}} · {{total}} total</span>
+    {{#if has_next}}
+    <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 transition-colors hover:border-border-strong hover:text-text" href="/video-sources?page={{next_page}}&page_size={{page_size}}{{query_suffix}}">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </a>
+    {{else}}
+    <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-3 py-1.5 text-text-subtle opacity-50">
+      Next<i data-lucide="chevron-right" class="h-3 w-3"></i>
+    </span>
+    {{/if}}
+  </nav>
+  {{else}}
+  {{> empty-state icon="film" title="No video sources match" message='Register a YouTube URL with "Add video" or upload a local file with "Import file" to seed the library.'}}
+  {{/if}}
+</section>
+
+<dialog id="new-video-source-dialog" class="rounded-xl border border-border bg-surface p-0 text-text backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+  <form id="new-video-source-form" class="flex w-[min(520px,95vw)] flex-col gap-4 p-6">
+    <header class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold tracking-tight">Add video source</h2>
+      <button type="button" data-dialog-close="new-video-source-dialog" class="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text" aria-label="Close">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </header>
+
+    <p class="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs leading-relaxed text-text-muted">
+      <i data-lucide="info" class="mr-1 inline-block h-3 w-3 align-[-2px]"></i>
+      Pasting a YouTube URL fetches title and duration via yt-dlp. It does not download the video.
+    </p>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-youtube-url" class="text-xs font-medium text-text-muted">YouTube URL</label>
+      <input id="field-youtube-url" name="youtube_url" type="url" maxlength="512" required placeholder="https://www.youtube.com/watch?v=..." class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-text-subtle focus:border-accent">
+    </div>
+
+    <div class="mt-2 flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button type="button" data-dialog-close="new-video-source-dialog" class="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">Cancel</button>
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
+        <i data-lucide="download" class="h-3.5 w-3.5"></i>Fetch and save
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="import-video-source-dialog" class="rounded-xl border border-border bg-surface p-0 text-text backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+  <form id="import-video-source-form" class="flex w-[min(520px,95vw)] flex-col gap-4 p-6">
+    <header class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold tracking-tight">Import video file</h2>
+      <button type="button" data-dialog-close="import-video-source-dialog" class="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text" aria-label="Close">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </header>
+
+    <p class="rounded-md border border-border bg-surface-2 px-3 py-2 text-xs leading-relaxed text-text-muted">
+      <i data-lucide="info" class="mr-1 inline-block h-3 w-3 align-[-2px]"></i>
+      The file is copied into the library and used as-is — no YouTube involved. Any format ffmpeg can read works (mp4, mkv, webm, mov...).
+    </p>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-import-file" class="text-xs font-medium text-text-muted">Video file</label>
+      <input id="field-import-file" name="file" type="file" accept="video/*,.mkv" required class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text file:mr-3 file:rounded-md file:border-0 file:bg-surface file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-text-muted focus:border-accent">
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-import-title" class="text-xs font-medium text-text-muted">Title <span class="font-normal text-text-subtle">(optional — defaults to the file name)</span></label>
+      <input id="field-import-title" name="title" type="text" maxlength="255" placeholder="My background footage" class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-text-subtle focus:border-accent">
+    </div>
+
+    <div id="import-progress" class="hidden flex-col gap-1">
+      <div class="flex items-center justify-between text-[11px] text-text-muted">
+        <span>Uploading</span>
+        <span id="import-progress-pct" class="font-mono">0%</span>
+      </div>
+      <div class="h-1 overflow-hidden rounded-full bg-surface-2">
+        <div id="import-progress-bar" class="h-full w-0 bg-accent transition-all"></div>
+      </div>
+    </div>
+
+    <div class="mt-2 flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button type="button" data-dialog-close="import-video-source-dialog" class="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text">Cancel</button>
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
+        <i data-lucide="hard-drive-upload" class="h-3.5 w-3.5"></i>Import
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/js/video-sources-list.js"></script>
+{{> footer}}

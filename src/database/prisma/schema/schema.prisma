@@ -1,0 +1,158 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model audio_message {
+  id                String            @id @default(uuid())
+  label             String
+  value             String            @unique
+  gender            String            @default("female")
+  queued            Boolean           @default(false)
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+  platform_usages   platform_usage[]
+  video_jobs        video_job[]
+  generated_videos  generated_video[]
+}
+
+model video_source {
+  id                     String            @id @default(uuid())
+  youtube_url            String?
+  youtube_id             String?           @unique
+  title                  String
+  total_duration_seconds Float
+  width                  Int?
+  height                 Int?
+  source_path            String?
+  downloaded             Boolean           @default(false)
+  exhausted              Boolean           @default(false)
+  quarantined            Boolean           @default(false)
+  next_offset_seconds    Float             @default(0)
+  created_at             DateTime          @default(now())
+  updated_at             DateTime          @updatedAt
+  clips                  video_clip[]
+  platform_usages        platform_usage[]
+}
+
+model video_clip {
+  id                String            @id @default(uuid())
+  video_source_id   String
+  start_seconds     Float
+  end_seconds       Float
+  duration_seconds  Float
+  clip_path         String?
+  aspect_path       String?
+  created_at        DateTime          @default(now())
+  source            video_source      @relation(fields: [video_source_id], references: [id], onDelete: Cascade)
+  generated_videos  generated_video[]
+  platform_usages   platform_usage[]
+
+  @@index([video_source_id])
+}
+
+model soundtrack {
+  id                String            @id @default(uuid())
+  label             String
+  audio_path        String
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+  video_jobs        video_job[]
+  generated_videos  generated_video[]
+}
+
+model video_job {
+  id                  String           @id @default(uuid())
+  platform            String
+  audio_message_id    String?
+  voice_id            String
+  soundtrack_id       String?
+  status              String           @default("pending")
+  current_step        String           @default("audio")
+  error_message       String?
+  generated_video_id  String?          @unique
+  started_at          DateTime?
+  completed_at        DateTime?
+  created_at          DateTime         @default(now())
+  updated_at          DateTime         @updatedAt
+  audio_message       audio_message?   @relation(fields: [audio_message_id], references: [id], onDelete: Cascade)
+  soundtrack          soundtrack?      @relation(fields: [soundtrack_id], references: [id])
+  generated_video     generated_video? @relation(fields: [generated_video_id], references: [id])
+  network             social_network   @relation(fields: [platform], references: [slug])
+
+  @@index([status, created_at])
+}
+
+model generated_video {
+  id                String           @id @default(uuid())
+  platform          String
+  audio_message_id  String
+  video_clip_id     String
+  soundtrack_id     String?
+  output_path       String
+  duration_seconds  Float
+  created_at        DateTime         @default(now())
+  audio_message     audio_message    @relation(fields: [audio_message_id], references: [id], onDelete: Cascade)
+  video_clip        video_clip       @relation(fields: [video_clip_id], references: [id])
+  soundtrack        soundtrack?      @relation(fields: [soundtrack_id], references: [id])
+  job               video_job?
+  platform_usages   platform_usage[]
+  network           social_network   @relation(fields: [platform], references: [slug])
+}
+
+model platform_usage {
+  id                  String           @id @default(uuid())
+  platform            String
+  generated_video_id  String
+  audio_message_id    String?
+  video_source_id     String?
+  video_clip_id       String?
+  used_at             DateTime         @default(now())
+  generated_video     generated_video  @relation(fields: [generated_video_id], references: [id], onDelete: Cascade)
+  audio_message       audio_message?   @relation(fields: [audio_message_id], references: [id])
+  video_source        video_source?    @relation(fields: [video_source_id], references: [id])
+  video_clip          video_clip?      @relation(fields: [video_clip_id], references: [id])
+  network             social_network   @relation(fields: [platform], references: [slug])
+
+  @@unique([platform, audio_message_id])
+  @@unique([platform, video_clip_id])
+  @@index([platform])
+}
+
+model social_network {
+  id         String   @id @default(uuid())
+  slug       String   @unique
+  label      String
+  color      String
+  enabled    Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  video_jobs       video_job[]
+  generated_videos generated_video[]
+  platform_usages  platform_usage[]
+}
+
+model app_setting {
+  id                 String   @id @default("app")
+  font               String   @default("default")
+  subtitle_size      Int      @default(48)
+  subtitle_position  String   @default("bottom")
+  use_premium_voices Boolean  @default(false)
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+}
+
+model voice {
+  id         String   @id @default(uuid())
+  voice_id   String   @unique
+  label      String
+  gender     String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}

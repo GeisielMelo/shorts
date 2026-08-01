@@ -1,0 +1,32 @@
+{{> header}}
+
+<section class="flex flex-col gap-6">
+  <div class="flex flex-col gap-2">
+    <a href="/soundtracks" class="inline-flex w-fit items-center gap-1 text-xs text-text-subtle transition-colors hover:text-text">
+      <i data-lucide="arrow-left" class="h-3 w-3"></i>Back to soundtracks
+    </a>
+    {{> page-header eyebrow="Soundtrack" title=item.label subtitle="Update label or audio path."}}
+  </div>
+
+  <form id="edit-soundtrack-form" class="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6" data-id="{{item.id}}">
+    <div class="flex flex-col gap-1.5">
+      <label for="field-label" class="text-xs font-medium text-text-muted">Label</label>
+      <input id="field-label" name="label" type="text" maxlength="255" required value="{{item.label}}" class="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-text focus:border-accent">
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="field-audio-path" class="text-xs font-medium text-text-muted">Audio path</label>
+      <input id="field-audio-path" name="audio_path" type="text" maxlength="512" required value="{{item.audio_path}}" class="rounded-md border border-border bg-surface-2 px-3 py-2 font-mono text-sm text-text focus:border-accent">
+    </div>
+
+    <div class="flex items-center justify-end gap-2 border-t border-border pt-4">
+      <a class="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-text-muted transition-colors hover:border-border-strong hover:text-text" href="/soundtracks">Cancel</a>
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover">
+        <i data-lucide="save" class="h-3.5 w-3.5"></i>Save
+      </button>
+    </div>
+  </form>
+</section>
+
+<script src="/js/soundtrack-edit.js"></script>
+{{> footer}}

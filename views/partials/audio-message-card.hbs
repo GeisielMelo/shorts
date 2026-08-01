@@ -1,0 +1,42 @@
+<article class="group flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong {{#if exhausted}}opacity-70{{/if}}" data-id="{{id}}">
+  <header class="flex items-start justify-between gap-3">
+    <h3 class="min-w-0 truncate text-sm font-semibold text-text">{{label}}</h3>
+    <span class="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-text-muted" title="Narration voice gender">
+      {{#ifEquals gender "female"}}<i data-lucide="venus" class="h-3 w-3"></i>female{{else}}<i data-lucide="mars" class="h-3 w-3"></i>male{{/ifEquals}}
+    </span>
+    {{#if exhausted}}
+    <span class="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn" title="Used on every platform">
+      <i data-lucide="ban" class="h-3 w-3"></i>
+      exhausted
+    </span>
+    {{/if}}
+  </header>
+
+  <p class="line-clamp-4 flex-1 text-sm leading-relaxed text-text-muted">{{truncate value 220}}</p>
+
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
+    <span class="inline-flex items-center gap-1"><i data-lucide="check" class="h-3 w-3 text-completed"></i>{{completed_jobs_count}} completed</span>
+    <span class="inline-flex items-center gap-1"><i data-lucide="x" class="h-3 w-3 text-failed"></i>{{failed_jobs_count}} failed</span>
+    <span class="inline-flex items-center gap-1"><i data-lucide="layers" class="h-3 w-3"></i>{{used_platforms.length}}/{{total_platforms}} platforms</span>
+  </div>
+
+  {{#if used_platforms.length}}
+  <div class="flex flex-wrap gap-1.5">
+    {{#each used_platforms}}
+    {{> platform-badge platform=this}}
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <footer class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-text-subtle">
+    <span>{{formatDate created_at}}</span>
+    <div class="flex items-center gap-1">
+      <a class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-text-muted transition-colors hover:border-border-strong hover:text-text" href="/audio-messages/{{id}}">
+        <i data-lucide="pencil" class="h-3 w-3"></i>Edit
+      </a>
+      <button type="button" class="inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-text-muted transition-colors hover:border-failed hover:bg-failed-soft hover:text-failed" data-action="delete" data-id="{{id}}">
+        <i data-lucide="trash-2" class="h-3 w-3"></i>Delete
+      </button>
+    </div>
+  </footer>
+</article>
