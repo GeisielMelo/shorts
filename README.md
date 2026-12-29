@@ -56,6 +56,10 @@ To use background videos from YouTube, you also need [yt-dlp](https://github.com
 
 The settings, API, database and code structure are in [`docs/reference.md`](docs/reference.md).
 
+## Sample stories
+
+The database comes with a few stories for testing. The personal ones are public, anonymous posts from Reddit, so none of them are about me.
+
 ## License
 
 [MIT](LICENSE)
