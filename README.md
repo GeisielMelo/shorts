@@ -55,3 +55,7 @@ The app opens at http://localhost:3000.
 To use background videos from YouTube, you also need [yt-dlp](https://github.com/yt-dlp/yt-dlp) in `C:\Packages\yt-dlp\bin`. The path is set in `src/common/services/youtube/youtube.service.ts`. Videos from your computer work without it.
 
 The settings, API, database and code structure are in [`docs/reference.md`](docs/reference.md).
+
+## License
+
+[MIT](LICENSE)
